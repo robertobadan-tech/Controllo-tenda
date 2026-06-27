@@ -1,0 +1,26 @@
+name: Controllo dispositivi online
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Interroga Shelly Cloud
+        env:
+          HOST: ${{ secrets.SHELLY_HOST }}
+          AUTH_KEY: ${{ secrets.SHELLY_AUTH_KEY }}
+          DEV_ID: ${{ secrets.SHELLY_DEVICE_ID }}
+        run: |
+          resp=$(curl -s -X POST "https://$HOST/v2/devices/api/get?auth_key=$AUTH_KEY" \
+            -H 'Content-Type: application/json' \
+            -d "{\"ids\":[\"$DEV_ID\"]}")
+          echo "$resp"
+          online=$(echo "$resp" | jq -r '.[0].online')
+          if [ "$online" != "1" ]; then
+            echo "::error::Tenda Shelly OFFLINE da almeno 15 min"
+            exit 1
+          fi
+          echo "Tenda online."
