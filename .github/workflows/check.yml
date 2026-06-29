@@ -1,5 +1,7 @@
 name: Controllo dispositivi online
 on:
+  repository_dispatch:
+    types: [check-now]
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
