@@ -22,7 +22,7 @@ jobs:
           echo "online=$online" >> "$GITHUB_OUTPUT"
 
       - name: Manda mail se offline
-        if: steps.shelly.outputs.online == '1'
+        if: steps.shelly.outputs.online == '0'
         uses: dawidd6/action-send-mail@v3
         with:
           server_address: smtp.gmail.com
@@ -33,4 +33,4 @@ jobs:
           from: Allarme Tenda <${{ secrets.GMAIL_USER }}>
           to: roberto.badan@gmail.com
           subject: "⚠️ Tenda Shelly offline"
-          body: "TEST - La tenda Shelly risulta offline. Controlla corrente e WiFi di casa."
+          body: "La tenda Shelly risulta offline. Controlla corrente e WiFi di casa."
