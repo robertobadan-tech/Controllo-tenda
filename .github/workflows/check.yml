@@ -7,15 +7,30 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Test notifica
+      - name: Interroga Shelly
+        id: shelly
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          HOST:     ${{ secrets.SHELLY_HOST }}
+          AUTH_KEY: ${{ secrets.SHELLY_AUTH_KEY }}
+          DEV_ID:   ${{ secrets.SHELLY_DEVICE_ID }}
         run: |
-          curl -s \
-            -H "Title: Test avviso tenda" \
-            -H "Priority: high" \
-            -H "Tags: warning" \
-            -H "Email: roberto.badan@gmail.com" \
-            -d "TEST - Se leggi questo, push e mail funzionano." \
-            "https://ntfy.sh/$NTFY_TOPIC"
-          echo "Inviato."
+          resp=$(curl -s -X POST "https://$HOST/v2/devices/api/get?auth_key=$AUTH_KEY" \
+            -H 'Content-Type: application/json' \
+            -d "{\"ids\":[\"$DEV_ID\"]}")
+          echo "$resp"
+          online=$(echo "$resp" | jq -r '.[0].online')
+          echo "online=$online" >> "$GITHUB_OUTPUT"
+
+      - name: Manda mail se offline
+        if: steps.shelly.outputs.online == '1'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.GMAIL_USER }}
+          password: ${{ secrets.GMAIL_APP_PASSWORD }}
+          from: Allarme Tenda <${{ secrets.GMAIL_USER }}>
+          to: roberto.badan@gmail.com
+          subject: "⚠️ Tenda Shelly offline"
+          body: "TEST - La tenda Shelly risulta offline. Controlla corrente e WiFi di casa."
