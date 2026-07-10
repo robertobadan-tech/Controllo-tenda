@@ -26,7 +26,7 @@ jobs:
             exit 0
           fi
 
-          if [ "$online" = "0" ]; then
+          if [ "$online" = "1" ]; then
             curl -s \
               -H "Title: Tenda offline" \
               -H "Priority: high" \
