@@ -7,32 +7,15 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Interroga Shelly e avvisa
+      - name: Test notifica
         env:
-          HOST:       ${{ secrets.SHELLY_HOST }}
-          AUTH_KEY:   ${{ secrets.SHELLY_AUTH_KEY }}
-          DEV_ID:     ${{ secrets.SHELLY_DEVICE_ID }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
-          resp=$(curl -s -X POST "https://$HOST/v2/devices/api/get?auth_key=$AUTH_KEY" \
-            -H 'Content-Type: application/json' \
-            -d "{\"ids\":[\"$DEV_ID\"]}")
-          echo "$resp"
-          online=$(echo "$resp" | jq -r '.[0].online')
-          if [ "$online" = "0" ]; then
-            echo "Tenda online. Tutto ok."
-            exit 0
-          fi
-          if [ "$online" = "1" ]; then
-            curl -s \
-              -H "Title: Tenda offline" \
-              -H "Priority: high" \
-              -H "Tags: warning" \
-              -H "Email: roberto.badan@gmail.com" \
-              -d "TEST - La tenda Shelly risulta offline. Controlla corrente e WiFi di casa." \
-              "https://ntfy.sh/$NTFY_TOPIC"
-            echo "Avviso inviato: tenda offline."
-            exit 0
-          fi
-          echo "Stato non determinato: nessun avviso."
-          exit 0
+          curl -s \
+            -H "Title: Test avviso tenda" \
+            -H "Priority: high" \
+            -H "Tags: warning" \
+            -H "Email: roberto.badan@gmail.com" \
+            -d "TEST - Se leggi questo, push e mail funzionano." \
+            "https://ntfy.sh/$NTFY_TOPIC"
+          echo "Inviato."
